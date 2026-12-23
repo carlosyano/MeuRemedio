@@ -5,7 +5,7 @@
 | Versão do documento | 1.3 |
 | Última atualização | 28/10/2026 (DEC-038: motivo do tratamento, OpenAPI 02.33.10) |
 | Baseline descrita | Especificação 02.33 · OpenAPI 02.33.10 · ADR-001 v1.5 · AGENTS.md 1.11 · Matriz 2.1.17 |
-| Commit da baseline | _preencher no merge do PR que aplica esta revisão_ |
+| Commit da baseline | `91215e5` (merge do PR #89, DEC-038) |
 
 ## 1. Finalidade
 
@@ -20,9 +20,9 @@ Este documento fornece contexto operacional para continuidade do projeto **MeuRe
 | Projeto | MeuRemedio |
 | Repositório | `https://github.com/carlosyano/MeuRemedio` |
 | Branch principal | `main` |
-| Fase atual | Fundação técnica Test-First em andamento (baseline 02.33.10; §12, passos 5 a 7) |
+| Fase atual | Implementação funcional, web, testes e IaC concluídos (baseline 02.33.10); produção bloqueada por GX-001 a GX-006 |
 | Modelo de engenharia | Contract-First, Test-First e IA-First com aprovação humana |
-| Matriz de rastreabilidade | versão `2.1.6` |
+| Matriz de rastreabilidade | versão `2.1.17` |
 | Autorização de produção | Não concedida |
 | Idioma | Código, identificadores, commits e contratos em inglês; documentação e textos de interface em português do Brasil |
 
@@ -57,7 +57,7 @@ A prevalência depende do assunto tratado.
 | Superfície HTTP | `MeuRemedio_OpenAPI_02.33.10_COMPLETO.yaml` | paths, métodos, `operationId`, parâmetros, cabeçalhos, cookies, payloads, schemas, enums, códigos HTTP, `Problem.code` e segurança da API |
 | Comportamento funcional | `MeuRemedio_Especificacao_Funcional_02.33.docx` | requisitos, regras de negócio, entidades, fluxos, estados de tela, histórias, critérios de aceitação, mensagens, testes sentinela e gates externos |
 | Arquitetura | `ADR-001_Arquitetura_Base_MeuRemedio_v1.5.docx` | arquitetura, stack, persistência, processamento assíncrono, infraestrutura e governança arquitetural |
-| Processo operacional | `AGENTS.md` (v1.3) | comportamento de agentes, desenvolvimento, quality gates, testes, rastreabilidade, segurança e aprovação humana |
+| Processo operacional | `AGENTS.md` (v1.11) | comportamento de agentes, desenvolvimento, quality gates, testes, rastreabilidade, segurança e aprovação humana |
 
 ### 4.1 Tratamento de conflito
 
@@ -71,7 +71,7 @@ A ordem acima é **por assunto**, não uma hierarquia entre documentos.
 
 | Arquivo | Conteúdo |
 |---|---|
-| `docs/architecture/DATA_MODEL.md` | modelo físico e dicionário completo (17 entidades, 182 campos) |
+| `docs/architecture/DATA_MODEL.md` | modelo físico e dicionário completo (18 entidades, `ENT-001` a `ENT-018`) |
 | `docs/specifications/P0_SENTINEL_TESTS.md` | cenários e fixtures dos testes bloqueadores da fundação |
 | `docs/specifications/performance-profile.v1.yaml` | PerformanceProfile PP-001 v1 (aprovado como provisório em 04/10/2026) |
 | `docs/operations/RIGHTS_AND_INCIDENTS.md` | procedimentos de RF-011 e RF-012 |
@@ -108,24 +108,24 @@ Arquivos `.txt` usados como cópia de conteúdo não são fontes normativas e n�
 
 ## 6. Baseline de rastreabilidade
 
-A matriz `traceability-matrix.yaml`, versão `2.1.3`, contém:
+A matriz `traceability-matrix.yaml`, versão `2.1.17`, contém:
 
 | Catálogo | Quantidade |
 |---|---:|
 | Requisitos funcionais, RF | 12 |
 | Requisitos não funcionais, RNF | 16 |
 | Regras de negócio, RN | 19 |
-| Entidades, ENT | 17 |
+| Entidades, ENT | 18 |
 | Fluxos, FL | 5 |
 | Estados de tela, TL | 8 |
 | Histórias de usuário, US | 8 |
 | Critérios de aceitação, CA | 18 |
-| Erros, ERR | 15 |
+| Erros, ERR | 16 |
 | Testes sentinela, TS | 44 |
-| Decisões, DEC | 25 |
+| Decisões, DEC | 38 |
 | Recomendações aprovadas, Q | 4 |
 | Gates externos, GX | 6 |
-| Operações OpenAPI | 27 |
+| Operações OpenAPI | 30 |
 
 ### 6.1 Cadeia de rastreabilidade esperada
 
@@ -195,9 +195,9 @@ O ruleset com pull request, uma aprovação, check obrigatório e bloqueio de fo
 
 - OpenAPI contract-first; `operationId` é o identificador canônico;
 - ownership server-side em toda operação privada, com 404 e sem enumeração;
-- `ETag`/`If-Match` na escrita de plano; `expected_row_version` não integra a API;
-- `Idempotency-Key` nas 7 mutações definidas (`createAccount`, `createPlan`, `updatePlan`, `createResponse`, `createExport`, `requestAccountDeletion`, `revokeAllSessions`);
-- CSRF: cookie `mr_csrf` + `X-CSRF-Token` + validação de `Origin` nas 11 mutações autenticadas;
+- `ETag`/`If-Match` em `updatePlan` e `changePlanStatus` (DEC-036); `expected_row_version` não integra a API;
+- `Idempotency-Key` nas 8 mutações definidas (`createAccount`, `createPlan`, `updatePlan`, `changePlanStatus`, `createResponse`, `createExport`, `requestAccountDeletion`, `revokeAllSessions`);
+- CSRF: cookie `mr_csrf` + `X-CSRF-Token` + validação de `Origin` nas 12 mutações autenticadas;
 - constraints e transações no PostgreSQL; `Clock` injetável e fuso IANA;
 - Outbox no mesmo commit da alteração de domínio;
 - logs minimizados, sem segredos, e-mail completo ou conteúdo de saúde;
@@ -223,9 +223,9 @@ O ruleset com pull request, uma aprovação, check obrigatório e bloqueio de fo
 | DEC-037 / OpenAPI 02.33.9 / AGENTS 1.10 / matriz 2.1.16 | Pedido do mantenedor em 27/10/2026; merge autorizado por ele com a CI verde |
 | DEC-038 / OpenAPI 02.33.10 / AGENTS 1.11 / matriz 2.1.17 | Pedido do mantenedor em 28/10/2026 |
 | Matriz 2.1.17 e schema | Validadas (`PASS`) com o schema real e no CI |
-| Fundação do monorepo | Em andamento: estrutura, toolchain e CI; PostgreSQL 17 com Testcontainers e migrações `0001_core` e `0002_platform` (ENT-001, ENT-004 a ENT-008, ENT-011 e ENT-012) com schemas Drizzle por módulo; `openapi:lint` e `openapi:diff`; Schemathesis na CI (TS-040, DC-047); QG-006 (npm audit, SBOM CycloneDX e licenças) e QG-009 (ownership) na CI (DC-048); QG-005 (Gitleaks, Semgrep e CodeQL) na CI (DC-049); QG-010 (Stryker no domínio) na CI (DC-050); QG-011 (rastreabilidade dos testes contra a matriz e o contrato) na CI (DC-060); QG-007 e QG-008 (Playwright e axe) na CI (DC-052); os 12 jobs de quality gate são obrigatórios no ruleset da `main` desde 14/10/2026 |
+| Fundação do monorepo | Concluída: estrutura, toolchain e CI; PostgreSQL 17 com Testcontainers e 16 migrações (`0001_core` a `0016_treatment_reasons`) com schemas Drizzle por módulo; `openapi:lint` e `openapi:diff`; Schemathesis na CI (TS-040, DC-047); QG-006 (npm audit, SBOM CycloneDX e licenças) e QG-009 (ownership) na CI (DC-048); QG-005 (Gitleaks, Semgrep e CodeQL) na CI (DC-049); QG-010 (Stryker no domínio) na CI (DC-050); QG-011 (rastreabilidade dos testes contra a matriz e o contrato) na CI (DC-060); QG-007 e QG-008 (Playwright e axe) na CI (DC-052); os 13 checks obrigatórios de quality gate estão ativos no ruleset `main` (`24456046`) |
 | Implementação funcional | Iniciada: tempo civil (`resolveCivilInstant`) e gerador de ocorrências com o horizonte da DEC-027 (`generateOccurrencesForHorizon`); esqueleto HTTP contract-first (spike S1: NestJS 12 + Fastify, `getHealth`, Problem e `X-Correlation-ID`); idempotência e rate limit em PostgreSQL; `createAccount`, `verifyAccount`, `resendVerification` e `getCurrentAccount` (RF-001); sessões com CSRF, limite de 3 e bloqueio de login (`createSession`, `deleteCurrentSession`, RF-002); despachante do Outbox e processo do worker com pg-boss (TS-016); planos: `createPlan` com confirmação de duplicidade (RN-016), `getPlan` com auditoria `ownership.denied`, `listPlans`, `updatePlan` com `If-Match`/ETag, `deletePlan` lógico (RF-003, TS-004, TS-005, TS-014, TS-027) e `changePlanStatus` para cancelar, interromper e retomar com motivo (DEC-036), com periodicidade diária, por dias da semana ou a cada N dias (DEC-037) e motivo do tratamento reaproveitado entre planos (`listTreatmentReasons`, DEC-038), com a geração de ocorrências pelo Outbox; ocorrências e respostas: `listOccurrences` com as acionáveis do titular e `createResponse` com a primeira resposta aceita e a resposta tardia (RF-004, RF-005, RF-006, TS-001, TS-007); job de prazo NO_RESPONSE a cada minuto e job horário do horizonte de 30 dias no worker (RN-009, CA-008, TS-006, TS-013, DEC-027); lembretes por e-mail com o nome do medicamento e o horário (DEC-031), com supressão e sem reenvio cego (RN-018, DEC-005, TS-017, TS-034, TS-035); histórico: `getHistory` por período civil de até 12 meses (RF-007, RN-010, CA-009); exportação em PDF: `createExport`, `listExports` (DEC-034), `getExport`, `cancelExport` e `downloadExport`, com snapshot, expiração em 24 h e armazenamento privado por porta (RF-008, RN-011, FL-005, TS-020, TS-042); conta e sessões: `updateCurrentAccount`, preferências de acessibilidade e `revokeAllSessions` com reautenticação (RF-001, RF-009, TS-044); redefinição de senha: `requestPasswordReset` neutro e `confirmPasswordReset` com token de 60 min, senha comprometida recusada e revogação das sessões (RF-002, RN-017, TS-009, TS-036); privacidade: `getPrivacy` com o canal externo configurado na implantação e `requestAccountDeletion` com reautenticação, bloqueio imediato e expurgo agendado para 30 dias (RF-010, RN-012, TS-038); job de expurgo a cada 15 minutos com tombstone de 180 dias e reconciliação de restore (RN-012, RN-019, TS-029); remoção da conta pendente com 30 dias (TS-028, DC-051); TS-023 gerado da OpenAPI cobrindo todas as 23 operações privadas (QG-009); aplicação web (Next.js, estilo neutro): entrada TL-002 e área logada inicial, com cliente da API, CSRF e mensagens do catálogo (DC-052); cadastro TL-001, confirmação de e-mail, reenvio e redefinição de senha, com textos legais provisórios (DC-053); planos TL-003 e editor de plano TL-004, com confirmação de possível duplicidade, conflito de versão, exclusão e tempo limite de 30 s no cliente (DC-054), e ajudas para transcrever a receita: horários de N em N horas, duração em dias, frase de conferência e "Salvar e cadastrar outro item" (DC-074; o uso conforme necessidade foi adiado pelo mantenedor em 27/10/2026); situação do plano com a lista agrupada e as ações na tela do plano (DEC-036); periodicidade no editor e na lista de planos (DEC-037); motivo do tratamento no editor, na lista de planos e no histórico (DEC-038); remédios de hoje do horário mais tarde para o mais cedo (DC-077); ocorrências TL-005 na tela Hoje, com resposta TAKEN e NOT_TAKEN, consulta a cada 60 s, aviso de desconectado (DC-055) e remédios do dia (DEC-035); histórico TL-006 com os últimos 30 dias, período inválido e paginação (DC-056); exportação TL-007 com acompanhamento, cancelamento, download do PDF e exportações recentes (DC-057, DEC-034); privacidade TL-008 com direitos, prazos de retenção e exclusão da conta com reautenticação (DC-058); Content-Security-Policy com nonce por requisição em todas as páginas (spike S6, DC-059); conta com nome, preferências de acessibilidade aplicadas na área logada e encerramento de todas as sessões (DC-061); validação da evidência de desempenho contra o PP-001 registrado em `performance_profiles` (TS-039, ENT-017, DC-064; a execução da carga depende do ambiente do perfil); rotação dos segredos HMAC com as chaves anteriores aceitas só na verificação e a leitura autorizada mantida (TS-031, RNF-012, DC-065, `docs/operations/KEY_ROTATION.md`); protocolo das solicitações externas de direitos pelos scripts operacionais `rights:register` e `rights:advance`, sem expor dado do titular (RF-011, TS-032, ENT-016, DC-066); incidentes de segurança no schema `security` com registro, contenção, decisão e relatório pelos scripts `incident:*` (RF-012, TS-030, ENT-015, DC-067) |
-| Testes sentinela | Parciais: TS-040 (estático) e TS-024 (puro e integração) verdes; base de banco de TS-001, TS-015, TS-016, TS-017 e TS-038 verde; TS-008, TS-023 e os testes HTTP pendentes (requerem a API); estado em `docs/specifications/P0_SENTINEL_TESTS.md` |
+| Testes sentinela | Concluídos na matriz `2.1.17`: 97/97 artefatos `implemented` (0 `planned`), com os 9 testes bloqueadores (TS-001, TS-008, TS-015, TS-016, TS-017, TS-023, TS-024, TS-038 e TS-040) cobertos; estado detalhado em `docs/specifications/P0_SENTINEL_TESTS.md` |
 | Evidências de segurança dinâmica e de desempenho | Não produzidas |
 | GX-001 a GX-006 | Abertos (responsável interino `@carlosyano`; reatribuir) |
 | Infraestrutura e implantação | Código pronto e testado sem conta AWS (27/10/2026): adaptadores S3 e SES (DC-068, DC-069), imagens de container (DC-070), Terraform da plataforma em `sa-east-1` com `terraform test` (DC-071) e CD manual por OIDC com aprovação no environment do GitHub (DC-072). Nenhum ambiente criado: depende da conta AWS, do domínio, da saída do sandbox do SES e dos segredos (`infra/terraform/README.md`) |
@@ -326,7 +326,7 @@ Execute `python validate_all.py` e confirme PASS.
 
 Adote Contract-First, Test-First e IA-First com aprovação humana. Não invente requisitos, endpoints ou decisões. Preserve RF, RNF, RN, CA, ERR, TS e operationId. Diante de conflito normativo, interrompa a alteração e solicite decisão humana.
 
-Estado inicial: baseline documental 02.33 aprovada em 04/10/2026 pelo mantenedor (interino), com parecer jurídico e de privacidade pendente; matriz 2.1.1; implementação e testes executáveis não iniciados; produção bloqueada por GX-001 a GX-006.
+Estado inicial: baseline documental 02.33 aprovada em 04/10/2026 pelo mantenedor (interino), com parecer jurídico e de privacidade pendente; matriz 2.1.17 (OpenAPI 02.33.10, AGENTS.md 1.11); implementação funcional, web, testes e IaC concluídos; produção bloqueada por GX-001 a GX-006.
 
 Primeira tarefa: analisar o repositório e propor o plano Test-First da fundação técnica, sem implementar funcionalidade antes dos testes correspondentes.
 ```

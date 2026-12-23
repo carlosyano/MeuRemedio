@@ -14,7 +14,7 @@ Aplicação web individual e declaratória para gerenciar rotinas de medicamento
 
 ```bash
 npm ci                # instala as dependências exatas do package-lock.json
-npm run verify        # typecheck, lint, format:check, test:unit e openapi:lint
+npm run verify        # typecheck, lint, format:check, test:unit, test:contract, openapi:lint e openapi:diff
 npm run traceability:check   # valida a matriz de rastreabilidade
 ```
 
@@ -32,7 +32,7 @@ Versões e política de atualização: `docs/architecture/TOOLCHAIN.md`.
 ## Estrutura
 
 ```text
-apps/       api, web, worker      (reservados; criados em PRs próprios)
+apps/       api, web (implementados); worker (reservado — roda a partir de apps/api)
 packages/   contract, domain, shared, testkit
 tests/      unit, integration, api, e2e, ... (conforme AGENTS.md §19.6)
 docs/       specifications, architecture, operations
