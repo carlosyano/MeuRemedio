@@ -60,7 +60,7 @@ Monorepo npm workspaces (`apps/*`, `packages/*`), TypeScript strict (`tsconfig.b
 
 ## Testes de contrato
 
-`tests/contract/ts-040.spec.ts` (TS-040) faz verificações estáticas da OpenAPI, com regras R01..R18 em `tests/contract/support/rules.ts`: operationId, `Problem.code` × catálogo de erros da matriz, 429, 500/503, `Idempotency-Key`, CSRF, `X-Correlation-ID`, `ETag`/`If-Match`, nome e SHA-256 do arquivo. `ts-040.negative.spec.ts` prova cada regra aplicando uma mutação no contrato que precisa ser reprovada. Uma nova regra precisa ter o seu caso negativo.
+`tests/contract/ts-040.spec.ts` (TS-040) faz verificações estáticas da OpenAPI, com regras R01..R19 em `tests/contract/support/rules.ts`: operationId, `Problem.code` × catálogo de erros da matriz, 429, 500/503, `Idempotency-Key`, CSRF, `X-Correlation-ID`, `ETag`/`If-Match`, nome e SHA-256 do arquivo. `ts-040.negative.spec.ts` prova cada regra aplicando uma mutação no contrato que precisa ser reprovada. Uma nova regra precisa ter o seu caso negativo.
 
 ## Convenções do repositório
 
